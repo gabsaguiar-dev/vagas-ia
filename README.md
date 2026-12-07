@@ -1,6 +1,6 @@
 # 📡 Radar de Vagas — n8n + IA
 
-Um workflow de **n8n** que monitora vagas de estágio/emprego **todos os dias**, usa **IA**
+Um workflow de **n8n** que monitora vagas de **estágio em IA 100% home office** **todos os dias**, usa **IA**
 para dar uma nota de fit de 0 a 10 comparando cada vaga com o **seu** perfil, e envia um
 ranking direto no **Telegram** — com medalhas para o top 3 e uma justificativa de cada nota.
 
@@ -16,7 +16,10 @@ anúncios manualmente.
 - **IA como filtro de relevância**: cada vaga recebe um score de 0 a 10 e um motivo de
   uma frase dizendo o que bate ou falta no seu perfil. Só entram na mensagem as vagas
   com score acima da nota mínima configurável (padrão: 4)
-- **Busca nacional** por padrão (sem cidade fixa) — você decide se quer filtrar por local
+- **Foco em estágio de IA**: a busca procura estágios de inteligência artificial / machine
+  learning / LLM, e a IA dá nota baixa para vagas que não são de IA ou não são estágio
+- **Só home office**: a busca é nacional e um filtro no código descarta tudo que não diz
+  ser remoto/home office — vagas presenciais ou híbridas nunca entram na mensagem
 - **Mensagem por fonte**, com as vagas ranqueadas e link direto para cada uma
 - **Fallback de segurança**: se a IA falhar, o robô envia as vagas mesmo sem ranking,
   em vez de perder o dia
@@ -63,7 +66,8 @@ Crie uma conta em [n8n.io](https://n8n.io) e siga os mesmos passos de importaç�
 | O quê | Onde |
 |---|---|
 | **Seu perfil** (o que a IA usa para avaliar) | Bloco `PERFIL DO CANDIDATO` no prompt do nó **Basic LLM Chain** — preencha os campos `<SUA ...>` |
-| **Cidade / região** | Parâmetro `where` (Adzuna) e `location` (Jooble). Vazio = busca nacional |
+| **Só home office** | Constante `SO_REMOTO` no penúltimo nó Code (padrão: `true`). Com `false`, volta a aceitar presencial/híbrido |
+| **Cidade / região** | Parâmetro `where` (Adzuna) e `location` (Jooble). Vazio = busca nacional (o ideal para vagas remotas) |
 | **Termos de busca** | Parâmetro `what` + `what_or` (Adzuna) e `keywords` (Jooble) |
 | **Janela de tempo** | Parâmetro `max_days_old` (Adzuna) e `datecreatedfrom` (Jooble) — padrão: 7 dias |
 | **Horário do envio** | Nó **Schedule Trigger** (+ timezone nas Settings do workflow) |
@@ -75,10 +79,13 @@ Crie uma conta em [n8n.io](https://n8n.io) e siga os mesmos passos de importaç�
 A escolha dos termos faz toda a diferença na qualidade dos resultados:
 
 - **Adzuna**: use `what` para o termo principal (ex.: `estágio`) e `what_or` para as
-  áreas de interesse separadas por espaço (ex.: `TI desenvolvimento dados inteligência artificial`).
+  áreas de interesse separadas por espaço (padrão: `inteligência artificial IA machine learning LLM`).
   Mantenha `sort_by=relevance` — ordenar por data costuma trazer ruído de vagas fora da área.
-- **Jooble**: a busca é "fuzzy" (interpreta palavras como OU). Um termo enxuto
-  (ex.: `estágio TI`) rende resultados muito melhores do que listar várias áreas.
+  Não coloque `remoto` no `what`: a Adzuna exige todas as palavras e quase nunca acha vaga
+  com "estágio + IA + remoto" escrito junto — o filtro de home office no código cuida disso.
+- **Jooble**: a busca é "fuzzy" (interpreta palavras como OU) e ordena pelas vagas que batem
+  mais palavras. Um termo enxuto rende resultados melhores do que listar várias áreas
+  (padrão: `estágio inteligência artificial remoto`).
 
 ## Alerta de erro (opcional, recomendado)
 
@@ -94,6 +101,10 @@ publique-o e selecione-o em **Settings → Error Workflow** do workflow principa
 - Os links das vagas apontam para as páginas originais (Adzuna/Jooble)
 - Não há deduplicação entre execuções: se o mesmo anúncio continuar relevante, ele pode
   aparecer de novo no dia seguinte (é uma melhoria bem-vinda se isso te incomodar)
+- Estágio em IA 100% remoto é raro: em vários dias a mensagem vai ser "Nenhuma vaga nova
+  com fit hoje". Se quiser mais resultados, aumente a janela de tempo
+- O filtro de home office lê só o título, o local e o resumo que as APIs devolvem — uma vaga
+  remota que só cita isso no fim do anúncio completo pode ficar de fora
 
 ## Licença
 
@@ -103,4 +114,4 @@ publique-o e selecione-o em **Settings → Error Workflow** do workflow principa
 
 Baseado no projeto [FelypeSantos-16/radar-vagas-n8n](https://github.com/FelypeSantos-16/radar-vagas-n8n),
 expandido com busca nacional, segunda fonte de vagas (Jooble), ranking por IA com
-justificativa e configurações personalizáveis.
+justificativa, filtro de home office e configurações personalizáveis.
